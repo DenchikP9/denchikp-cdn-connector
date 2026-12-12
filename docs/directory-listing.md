@@ -54,6 +54,8 @@ Submit at https://claude.ai/directory/manage → **Submit new** → **MCP connec
 
 ## ChatGPT app directory
 
+Published on 2026-12-12: https://chatgpt.com/plugins/plugin_asdk_app_6b04ea6e1964819180632019de770097
+
 1. Verify the developer identity at https://platform.openai.com/settings/organization/general (individual or business).
 2. Record a short demo video that shows connecting the app and running the five positive test cases, upload it somewhere reviewers can open, and build the package:
 

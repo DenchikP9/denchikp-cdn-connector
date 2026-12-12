@@ -38,7 +38,7 @@ Then run `/mcp` and sign in in the browser.
 
 ### ChatGPT
 
-Install **DenchikP CDN** from the ChatGPT app directory. Until it is listed, add it in developer mode: **Settings → Apps and connectors → Advanced settings → Developer mode**, then **Create**, name `DenchikP CDN`, URL `https://cdnapi.denchikp.com/mcp`, authentication **OAuth**.
+Install **DenchikP CDN** from the ChatGPT app directory: https://chatgpt.com/plugins/plugin_asdk_app_6b04ea6e1964819180632019de770097. If the app is not available to you (for example, in a restricted workspace), add it in developer mode: **Settings → Apps and connectors → Advanced settings → Developer mode**, then **Create**, name `DenchikP CDN`, URL `https://cdnapi.denchikp.com/mcp`, authentication **OAuth**.
 
 ### Other MCP clients
 
