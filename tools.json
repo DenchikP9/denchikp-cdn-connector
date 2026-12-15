@@ -5,7 +5,7 @@
     {
       "name": "cdn_account",
       "title": "Account and quotas",
-      "description": "Returns the API key name, plan, storage and traffic quotas, current usage and the domains this connector can upload to. Call it first to learn the available domains.",
+      "description": "Returns the API key name, plan, storage and traffic quotas, current usage and the domains this connector can upload to.",
       "inputSchema": {
         "type": "object",
         "properties": {},

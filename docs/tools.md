@@ -4,7 +4,7 @@ All 22 tools of the DenchikP CDN connector. None of them can delete, overwrite o
 
 | Tool | Title | Access | Read-only | Open world | What it does |
 |---|---|---|---|---|---|
-| `cdn_account` | Account and quotas | `read` | yes | no | Returns the API key name, plan, storage and traffic quotas, current usage and the domains this connector can upload to. Call it first to learn the available domains. |
+| `cdn_account` | Account and quotas | `read` | yes | no | Returns the API key name, plan, storage and traffic quotas, current usage and the domains this connector can upload to. |
 | `cdn_list_files` | List files | `read` | yes | no | Lists files uploaded with this API key, newest first, with optional search by name and filters by domain, folder and extension. Returns links, sizes and dates. |
 | `cdn_browse_domain` | Browse a domain | `read` | yes | no | Lists files stored on disk for a domain, including files uploaded by other keys of the same domain owner. Returns up to 200 files. |
 | `cdn_file_info` | File details | `read` | yes | no | Returns metadata of one file: size, content type, whether it exists on disk, upload date and expiry. |
