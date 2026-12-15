@@ -1,11 +1,11 @@
 {
   "server": "https://cdnapi.denchikp.com/mcp",
-  "version": "6.71.1",
+  "version": "9.57.0",
   "tools": [
     {
       "name": "cdn_account",
       "title": "Account and quotas",
-      "description": "Returns the API key name, plan, storage and traffic quotas, current usage and the domains this connector can upload to.",
+      "description": "Returns the API key name, plan, storage and traffic quotas with current usage, and the domains this connection can upload to. Call it first when you need a valid domain value for other tools or want to check remaining space before uploading. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -31,7 +31,7 @@
     {
       "name": "cdn_list_files",
       "title": "List files",
-      "description": "Lists files uploaded with this API key, newest first, with optional search by name and filters by domain, folder and extension. Returns links, sizes and dates.",
+      "description": "Lists files uploaded with this API key, newest first, with optional name search and filters by domain, folder and extension. Returns for each file its public link, domain, folder, size and upload date, plus a total for paging with limit and offset. Use it to find a file and get its link; use cdn_browse_domain to also see files uploaded by other keys of the same domain. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -85,7 +85,7 @@
     {
       "name": "cdn_browse_domain",
       "title": "Browse a domain",
-      "description": "Lists files stored on disk for a domain, including files uploaded by other keys of the same domain owner. Returns up to 200 files.",
+      "description": "Lists up to 200 files stored on disk for one domain, including files uploaded by other keys of the same domain owner, with links, sizes and dates. Use it to inspect a whole site folder; use cdn_list_files to see only this key's uploads with paging. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -126,7 +126,7 @@
     {
       "name": "cdn_file_info",
       "title": "File details",
-      "description": "Returns metadata of one file: size, content type, whether it exists on disk, upload date and expiry.",
+      "description": "Returns metadata of one file by its link: size, content type, whether it exists on disk, upload date and scheduled expiry. Use it to check a single known file; it does not return the contents (use cdn_read_text_file or cdn_view_image for that). Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -159,7 +159,7 @@
     {
       "name": "cdn_read_text_file",
       "title": "Read a text file",
-      "description": "Returns the contents of a text file (html, css, js, json, md, txt, svg and similar) up to 2 MB.",
+      "description": "Returns the full contents of a text file (html, css, js, json, md, txt, svg and similar) up to 2 MB as UTF-8 text. Use it to read or review code and documents stored in the CDN; for images use cdn_view_image. Fails for binary files. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -192,7 +192,7 @@
     {
       "name": "cdn_stats",
       "title": "Usage statistics",
-      "description": "Uploads, downloads and views for this API key over a period, optionally for one domain.",
+      "description": "Returns counts of uploads, downloads and views for this API key over a day, week, month or year, optionally limited to one domain. Use it for usage reports; quotas and remaining space come from cdn_account. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -233,7 +233,7 @@
     {
       "name": "cdn_signed_link",
       "title": "Temporary link",
-      "description": "Creates a signed link to a file that stops working after the given time. Useful for private files. Does not change the file.",
+      "description": "Creates a signed link to an existing file that stops working after ttl_seconds (default 1 hour, up to 30 days). Returns the signed link and its expiry time in UTC. Use it for short-lived private access; use cdn_create_share for a download page with a password or download limit. Each call returns a new link; the file is not changed.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -276,7 +276,7 @@
     {
       "name": "cdn_upload_text",
       "title": "Upload a text file",
-      "description": "Creates a new file from text (html, css, js, json, md, txt and so on) and returns its public link. Existing files are never overwritten.",
+      "description": "Creates one new file from UTF-8 text (html, css, js, json, md, txt and so on, up to 8 MB) and returns its public link. By default the file gets a random unique name; set keep_filename to keep the given name. Existing files are never overwritten. For several text files at once use cdn_upload_text_batch; for binary files use cdn_upload_base64. Each call creates a new file.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -327,7 +327,7 @@
     {
       "name": "cdn_upload_base64",
       "title": "Upload a file (base64)",
-      "description": "Creates a new file from base64 data (images, PDFs, archives and other binary files, up to 8 MB) and returns its public link. Existing files are never overwritten.",
+      "description": "Creates one new file from base64 data (images, PDFs, archives and other binary files, up to 8 MB) and returns its public link. By default the file gets a random unique name; set keep_filename to keep the given name. Existing files are never overwritten. For files that are already online use cdn_upload_from_url, which has no 8 MB limit. Each call creates a new file.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -378,7 +378,7 @@
     {
       "name": "cdn_upload_from_url",
       "title": "Upload from a link",
-      "description": "The server downloads a file from a public http or https link and stores it as a new file in the CDN (up to 500 MB). Returns the new link.",
+      "description": "Downloads a file from a public http or https link on the server side and stores it as a new CDN file (up to 500 MB), then returns the new public link. Prefer it over cdn_upload_base64 when the file is already online. Private and local network addresses are refused. Each call creates a new file.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -419,7 +419,7 @@
     {
       "name": "cdn_upload_text_batch",
       "title": "Upload several text files",
-      "description": "Uploads up to 20 text files in one call (for example the html, css and js of a web page), 8 MB in total. File names are kept by default; existing files are never overwritten. Returns a link or an error for every file.",
+      "description": "Uploads up to 20 text files in one call, 8 MB in total, for example the html, css and js of a web page. File names are kept by default and existing files are never overwritten. Returns a link or an error for every file, so some files can succeed while others fail. Use cdn_upload_text for a single file. Each call creates new files.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -485,7 +485,7 @@
     {
       "name": "cdn_view_image",
       "title": "View an image",
-      "description": "Returns an image stored in the CDN (jpg, png, webp or gif) so it can be looked at, described or compared. Large images are scaled down.",
+      "description": "Returns an image stored in the CDN (jpg, png, webp or gif) as image content so you can look at it, describe it or compare it. Large images are scaled down to max_width (default 1024 px); the stored file is not changed. Use cdn_image_url instead to get a resized link for a website. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -524,7 +524,7 @@
     {
       "name": "cdn_image_url",
       "title": "Resized image link",
-      "description": "Builds a public link to a resized, cropped or converted version of an image (webp, avif, jpeg, png) for use on a website. The original file is not changed.",
+      "description": "Builds a public link to a resized, cropped or converted version of an image (webp, avif, jpeg or png) for use on a website, and returns that link with the original one. The link is public and cached for a week. The original file is not changed and nothing is stored. Use cdn_view_image when you need to see the picture yourself. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -595,7 +595,7 @@
     {
       "name": "cdn_list_folders",
       "title": "Domain folders",
-      "description": "Lists the folders of a domain with the number of files and total size in each.",
+      "description": "Lists the folders of one domain with the number of files and total size of each. Use it to get an overview before browsing; use cdn_browse_domain to list the files inside. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -628,7 +628,7 @@
     {
       "name": "cdn_file_hash",
       "title": "File checksum",
-      "description": "Calculates a checksum of a file: sha256 (default), sha1 or md5.",
+      "description": "Calculates a checksum of one stored file and returns the algorithm and hex digest: sha256 by default, or sha1 or md5. Use it to verify that a file matches a local copy or a published checksum; to find identical files across the account use cdn_find_duplicates. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -670,7 +670,7 @@
     {
       "name": "cdn_find_duplicates",
       "title": "Find duplicates",
-      "description": "Finds files with identical content among the files of this API key. Report only: nothing is deleted.",
+      "description": "Finds groups of files with identical content among the files of this API key, optionally for one domain and above a minimum size. Returns the groups of identical files. Report only: nothing is deleted; duplicates are removed in the DenchikP CDN panel. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -706,7 +706,7 @@
     {
       "name": "cdn_expiring_files",
       "title": "Expiring files",
-      "description": "Lists files that are scheduled to be deleted automatically, with the time of deletion.",
+      "description": "Lists files that are scheduled to be deleted automatically, with the time of deletion for each. Use it to check what will disappear soon; set expiry when uploading with expires_in_seconds. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -743,7 +743,7 @@
     {
       "name": "cdn_trash",
       "title": "Trash",
-      "description": "Lists files in the trash and when the trash will be emptied. View only: restoring is done in the DenchikP CDN panel.",
+      "description": "Lists files in the trash with paging, plus the number of items, their total size and how many days files are kept before the trash is emptied. View only: restoring or deleting is done in the DenchikP CDN panel. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -785,7 +785,7 @@
     {
       "name": "cdn_list_shares",
       "title": "Share links",
-      "description": "Lists public share links created with this API key: expiry, password protection and download counts.",
+      "description": "Lists public share links created with this API key: expiry, password protection and download counts. Use it before cdn_create_share to reuse an existing link. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -822,7 +822,7 @@
     {
       "name": "cdn_create_share",
       "title": "Create a share link",
-      "description": "Creates a public download page for a file (https://cdn.denchikp.com/s/<code>) with an optional password, expiry and download limit. The file itself is not changed.",
+      "description": "Creates a public download page for an existing file at https://cdn.denchikp.com/s/<code>, with an optional password, expiry and download limit. Returns the new share link and its settings. Each call creates a new share link, so check cdn_list_shares first to avoid duplicates. Use cdn_signed_link for a plain temporary file link. The file itself is not changed; links are disabled in the DenchikP CDN panel.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -874,7 +874,7 @@
     {
       "name": "cdn_check_url",
       "title": "Check a link",
-      "description": "Checks whether an http or https link opens and, for DenchikP CDN links, splits it into domain, folder and file name.",
+      "description": "Checks whether any http or https link opens, returning the HTTP status, availability, main response headers (content type, size, last modified) or an error. For DenchikP CDN links it also splits the link into domain, folder and file name and says whether the file exists on disk. Use it to diagnose a broken link; use cdn_file_info for full metadata of a known CDN file. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -907,7 +907,7 @@
     {
       "name": "cdn_scan_file",
       "title": "Antivirus scan",
-      "description": "Scans a file with the ClamAV antivirus and reports the result. The file is not changed or deleted.",
+      "description": "Scans one stored file with the ClamAV antivirus and returns the result, for example clean. The file is not changed or deleted. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
