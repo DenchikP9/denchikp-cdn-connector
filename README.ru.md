@@ -44,6 +44,27 @@ claude mcp add --transport http denchikp-cdn https://cdnapi.denchikp.com/mcp
 
 Подойдёт любой клиент, который подключается к удалённым серверам по Streamable HTTP с OAuth 2.1 (PKCE S256 и динамическая регистрация клиентов). Адреса возврата loopback (`http://localhost:<порт>/...`, `http://127.0.0.1:<порт>/...`) принимаются на любом порту.
 
+### Локальный сервер stdio (Cursor, файл настроек Claude Desktop, другие клиенты)
+
+Для клиентов, которые запускают только локальные серверы, есть `server.py` — небольшой мост stdio без зависимостей (Python 3.9+). Он показывает инструменты из `tools.json` и пересылает каждый вызов на `https://cdnapi.denchikp.com/mcp` с вашим токеном.
+
+1. В личном кабинете DenchikP CDN создайте токен (`dpt_…`) с правом `read`, а при необходимости ещё `upload` и `share`.
+2. Добавьте сервер в клиент:
+
+```json
+{
+  "mcpServers": {
+    "denchikp-cdn": {
+      "command": "python",
+      "args": ["/путь/к/denchikp-cdn-connector/server.py"],
+      "env": { "DENCHIKP_CDN_TOKEN": "dpt_..." }
+    }
+  }
+}
+```
+
+Токен уходит только в запросах к DenchikP CDN. Отозвать его можно в личном кабинете в любой момент.
+
 ## Примеры запросов
 
 - «Сколько места осталось на CDN и на какие домены я могу загружать?»

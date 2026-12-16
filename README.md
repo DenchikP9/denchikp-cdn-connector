@@ -44,6 +44,27 @@ Install **DenchikP CDN** from the ChatGPT app directory: https://chatgpt.com/plu
 
 Any client that supports remote servers over Streamable HTTP with OAuth 2.1 (PKCE S256 and dynamic client registration) can connect to the same URL. Loopback redirect URIs (`http://localhost:<port>/...`, `http://127.0.0.1:<port>/...`) are accepted on any port.
 
+### Local stdio server (Cursor, Claude Desktop config, other clients)
+
+For clients that only run local servers, `server.py` is a small stdio bridge with no dependencies (Python 3.9+). It lists the tools from `tools.json` and forwards every call to `https://cdnapi.denchikp.com/mcp` with your token.
+
+1. In your DenchikP CDN account create a token (`dpt_…`) with the `read` scope, plus `upload` and `share` if you need them.
+2. Add the server to your client:
+
+```json
+{
+  "mcpServers": {
+    "denchikp-cdn": {
+      "command": "python",
+      "args": ["/path/to/denchikp-cdn-connector/server.py"],
+      "env": { "DENCHIKP_CDN_TOKEN": "dpt_..." }
+    }
+  }
+}
+```
+
+The token never leaves your computer except in requests to DenchikP CDN. Revoke it in your account at any time.
+
 ## Example prompts
 
 - "How much space is left on my CDN and which domains can I upload to?"
